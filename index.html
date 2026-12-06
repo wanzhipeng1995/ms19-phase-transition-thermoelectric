@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>相变与热容 · 热电性:一级/二级相变 · 塞贝克、珀耳帖、汤姆逊 · 热电偶 · 热电致冷与优值 Z</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* 布局:页头 + 8 个步骤;主画布(全宽);副画布 | 本步讲解(要点 + 推理链 + 试一试);控制;名词解释;原理与公式。 */
+:root{
+  --bg:#F1F1F5; --surface:#FFFFFF; --surface-2:#F5F5F9; --ink:#191A24; --muted:#5E6072; --line:#D8D9E3;
+  --accent:#4C3FB8; --accent-ink:#FFFFFF; --accent-soft:#E7E4FA;
+  --atom:#3B3D52; --pos:#E03131; --neg:#1C7ED6; --wave:#4C3FB8; --c1:#E8590C; --c2:#2B8A3E; --c3:#C2255C; --gap:#E03131;
+  --grid:rgba(25,26,36,.08); --tick:rgba(25,26,36,.45); --pill:rgba(255,255,255,.93); --canvas:#FBFBFD;
+  --f-ui:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+  --f-num:ui-monospace,"SF Mono","Cascadia Mono",Consolas,"Roboto Mono",Menlo,monospace;
+  --r:10px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0E0E14; --surface:#16161F; --surface-2:#1C1C27; --ink:#E6E6F0; --muted:#9A9CB2; --line:#2B2C3A;
+  --accent:#A89BFF; --accent-ink:#0E0E14; --accent-soft:#25213F;
+  --atom:#C9CBE0; --pos:#FF6B6B; --neg:#74C0FC; --wave:#A89BFF; --c1:#FFA94D; --c2:#69DB7C; --c3:#F783AC; --gap:#FF6B6B;
+  --grid:rgba(230,230,240,.07); --tick:rgba(230,230,240,.45); --pill:rgba(22,22,31,.93); --canvas:#12121A;
+  color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0E0E14; --surface:#16161F; --surface-2:#1C1C27; --ink:#E6E6F0; --muted:#9A9CB2; --line:#2B2C3A;
+  --accent:#A89BFF; --accent-ink:#0E0E14; --accent-soft:#25213F;
+  --atom:#C9CBE0; --pos:#FF6B6B; --neg:#74C0FC; --wave:#A89BFF; --c1:#FFA94D; --c2:#69DB7C; --c3:#F783AC; --gap:#FF6B6B;
+  --grid:rgba(230,230,240,.07); --tick:rgba(230,230,240,.45); --pill:rgba(22,22,31,.93); --canvas:#12121A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{background:var(--bg);color:var(--ink);margin:0}
+body{font-family:var(--f-ui);font-size:15px;line-height:1.6}
+.wrap{max-width:1320px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+header{display:flex;flex-direction:column;gap:10px}
+.eyebrow{font-size:12px;letter-spacing:.14em;color:var(--muted);margin:0 0 4px}
+h1{font-size:clamp(24px,3.2vw,34px);line-height:1.15;margin:0;font-weight:750}
+.lede{margin:6px 0 0;color:var(--muted);max-width:86ch}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{font:inherit;font-size:14px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:7px 12px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:flex-start;line-height:1.25}
+.tab small{font-size:11.5px;color:var(--muted)}
+.tab:hover{border-color:var(--accent)}
+.tab[aria-pressed="true"]{background:var(--accent-soft);border-color:var(--accent)}
+button:focus-visible,input:focus-visible,summary:focus-visible,canvas:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;min-width:0;display:flex;flex-direction:column}
+.panel-head{display:flex;justify-content:space-between;align-items:baseline;gap:6px 12px;padding:10px 14px 8px;flex-wrap:wrap}
+.panel-head b{font-size:14px;font-weight:650}
+.panel-head span{font-size:12px;color:var(--muted)}
+.cv{position:relative;width:100%;background:var(--canvas)}
+.cv canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#aBox{aspect-ratio:2.5/1;min-height:240px}
+#bBox{aspect-ratio:1.3/1}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:16px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px 16px;min-width:0;display:flex;flex-direction:column;gap:10px}
+.card h2{font-size:13px;margin:0;color:var(--muted);font-weight:600;letter-spacing:.06em}
+.lesson h3{margin:0;font-size:17px}
+.lesson p{margin:0;font-size:14.5px}
+.lesson ul,.lesson ol{margin:0;padding-left:20px;font-size:14px}
+.lesson li+li{margin-top:3px}
+.chain{border-left:3px solid var(--accent);padding:6px 0 6px 12px;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.chain .q{font-family:"Times New Roman",Times,serif;font-size:16px;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:4px 8px;overflow-x:auto;white-space:nowrap}
+.chain .q small{font-family:var(--f-ui);font-size:12px;color:var(--muted);margin-left:8px}
+.try{background:var(--accent-soft);border-radius:8px;padding:8px 12px;font-size:14px}
+.try b{color:var(--accent)}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px 20px;align-items:end}
+.field{display:grid;grid-template-columns:1fr auto;gap:2px 8px;align-items:center}
+.field label{font-size:13.5px}
+.field output{font-family:var(--f-num);font-size:13px;font-weight:600}
+.field input[type=range]{grid-column:1/-1;width:100%;accent-color:var(--accent);margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:inherit;font-size:14px;border-radius:8px;padding:7px 12px;border:1px solid var(--line);background:var(--surface-2);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.read{font-family:var(--f-num);font-size:13.5px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;white-space:pre-wrap}
+.term{border-bottom:1.5px dotted var(--accent);cursor:help}
+.tip{position:fixed;z-index:50;max-width:min(340px,calc(100vw - 24px));background:var(--surface);color:var(--ink);border:1px solid var(--accent);border-radius:8px;padding:9px 11px;font-size:13.5px;line-height:1.55;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.tip b{color:var(--accent)}
+.gloss{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px}
+.gloss div{border:1px solid var(--line);border-radius:8px;padding:9px 12px;background:var(--surface-2);font-size:13.5px}
+.gloss div b{display:block;color:var(--accent);margin-bottom:2px}
+details.theory{background:var(--surface);border:1px solid var(--line);border-radius:var(--r)}
+details.theory>summary{cursor:pointer;padding:14px 16px;font-weight:650;list-style:none;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+details.theory>summary::-webkit-details-marker{display:none}
+details.theory>summary::before{content:"";width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(-45deg);transition:transform .15s}
+details.theory[open]>summary::before{transform:rotate(45deg)}
+details.theory>summary span{font-weight:400;color:var(--muted);font-size:13px}
+.tb{padding:0 16px 20px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 32px}
+.tb h3{font-size:15px;margin:0 0 6px}
+.tb p{margin:0 0 8px}
+.eq{font-family:"Times New Roman",Times,serif;font-size:17px;background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:6px 0 10px;overflow-x:auto;white-space:nowrap}
+@media (max-width:900px){.pair,.tb{grid-template-columns:minmax(0,1fr)} #aBox{aspect-ratio:1.6/1} .tab{flex:1 1 calc(50% - 8px)}}
+</style>
+</head>
+<body>
+<style>
+.ctab{border-collapse:collapse;font-size:12.5px;width:100%;margin:6px 0}
+.ctab th,.ctab td{border:1px solid var(--line);padding:2px 6px;text-align:center}
+.ctab th{background:var(--surface-2);color:var(--muted);font-weight:600}
+</style>
+
+<div class="wrap">
+  <header>
+    <div>
+      <p class="eyebrow">材料物理性能(北航·田莳)第5章 5.1.4 相变对热容的影响 · 5.4 热电性 · 交互演示</p>
+      <h1>相变时热容怎么“跳”,以及温差怎么变成电压</h1>
+      <p class="lede">先看<b>相变</b>:热力学函数 H、S、G 与热容 C<sub>p</sub> 在相变点的行为把相变分成<b>一级</b>(焓突变、有潜热、热容无穷大)和<b>二级</b>(焓连续、热容有限跳变),我们用朗道自由能把两类放在同一个框架里对比。再看<b>热电性</b>:温差产生电压(塞贝克)、电流带走热量(珀耳帖)、温度梯度中通电吸放热(汤姆逊),以及它们在<b>热电偶测温</b>和<b>热电致冷 / 温差发电</b>中的应用,核心参量是优值 Z = S²/(ρκ)。</p>
+    </div>
+    <div class="tabs" role="group" aria-label="步骤" id="tabs"></div>
+  </header>
+
+  <section class="panel">
+    <div class="panel-head"><b id="aTitle"></b><span id="aSub"></span></div>
+    <div class="cv" id="aBox"><canvas id="cvA"></canvas></div>
+  </section>
+
+  <section class="pair">
+    <div class="panel">
+      <div class="panel-head"><b id="bTitle"></b><span id="bSub"></span></div>
+      <div class="cv" id="bBox"><canvas id="cvB"></canvas></div>
+    </div>
+    <div class="card lesson" id="lesson"></div>
+  </section>
+
+  <section class="card">
+    <h2>控制</h2>
+    <div class="ctl" id="ctl"></div>
+    <div class="btns" id="btns"></div>
+    <div class="read" id="read" hidden></div>
+  </section>
+
+  <section class="card">
+    <h2>名词解释(正文里带虚线下划线的词可以点开)</h2>
+    <div class="gloss" id="gloss"></div>
+  </section>
+
+  <details class="theory">
+    <summary>本页公式汇总<span>相变 · 热电效应 · 致冷 · 优值</span></summary>
+    <div class="tb">
+      <section><h3>相变与热容</h3><div class="eq">一级:H 突变,ΔH = ΔQ_p(潜热),T = T_M 时 C_p → ∞;V 也突变
+二级:H 连续,C_p 有限跳变(磁性转变、有序–无序、超导)
+朗道:G = ½a(T−T_c)η² + ¼bη⁴(二级);加 −¼bη⁴ + ⅙cη⁶ 为一级</div></section>
+      <section><h3>热电效应</h3><div class="eq">塞贝克:E_AB = S_AB ΔT,S_AB = S_A − S_B
+珀耳帖:q_AB = Π_AB I,Π_A = T S_A;汤姆逊:q = σ j (dT/dx),S_A = ∫₀ᵀ (σ_A/T) dT
+绝对热电势率:S = (π²/3)(k²T/e)·∂lnσ(E)/∂E|_{E_F};贵金属 S = −(π²/2)(k²T)/(eE_F)</div></section>
+      <section><h3>致冷与优值</h3><div class="eq">Q_c = S_e T_c I − ½ r_e I² − κ_e ΔT;Q_h = S_e T_h I + ½ r_e I² − κ_e ΔT
+I_max = S_e T_c/r_e;Q_c,max = κ_e(Z T_c²/2 − ΔT)
+Z = S²/(ρκ);Z_pn = (S_p + |S_n|)²/(√(ρ_pκ_p) + √(ρ_nκ_n))²
+κ = κ_e + κ_ph = LTσ + κ_ph</div></section>
+    </div>
+  </details>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const TAU = Math.PI * 2, PI = Math.PI;
+const GL = {
+  '一级相变': '相变时 H(焓)突变、伴随体积突变与相变潜热、热容在相变温度为无穷大的相变,如熔化、同素异构转变、共晶、包晶、共析。',
+  '二级相变': '相变时 H 连续变化,热容 C_p 在转变温度附近剧烈变化但为有限值的相变,如磁性转变、部分有序–无序转变、超导转变。',
+  '相变潜热': '一级相变在恒温恒压下吸收或放出的热量,ΔH = ΔQ_p,可直接从 H–T 曲线的突变量得到。',
+  '熔化热': 'q_M,金属在熔点由固态变成液态需要吸收的热量。',
+  '序参量': '朗道理论中描写有序程度的量 η:高温无序相 η = 0,低温有序相 η ≠ 0。',
+  '塞贝克效应': '两种不同导体或半导体组成回路,两接头温度不同时回路中出现电动势,E_AB = S_AB ΔT。',
+  '塞贝克系数': 'S_AB,相对塞贝克系数,具有代数相加性:S_AB = S_A − S_B;S_A 为导体 A 的绝对塞贝克系数(热电势率)。',
+  '珀耳帖效应': '两种不同金属组成回路并有电流通过时,一个接头放热、另一个吸热;电流反向则吸放热互换,q_AB = Π_AB I。',
+  '汤姆逊效应': '有温度梯度的均匀导体通电流时吸热或放热,q = σ j dT/dx,σ 为汤姆逊系数。',
+  '热电势系数': '绝对热电势率 S = dV/dT,材料形成温差电动势的能力,载流子在温差下扩散至冷端形成电场而建立。',
+  '热电偶': '用两种不同导体(热电极)构成的测温元件,利用塞贝克效应由热电势推出温度。',
+  '热电极': '构成测温热电偶的两支导体,要求热电势与温度线性、S 大、热电稳定性好(多为置换固溶体合金)。',
+  '参考温度': '热电刻度的参考温度点实用上取 0 ℃(冰水混合物,0.1 MPa),因具有普遍性且可精确复制。',
+  '中间导体定律': '均匀导体两端无温差时,尽管有温度梯度,通过它的净热电势仍为零;只要结点处无温差,串联多个这样的导体不影响热电势。',
+  '连续温度定律': '均匀导体热电偶的热电势可以是同一热电偶各温度间隔所测热电势之和。',
+  '热电优值': 'Z = S²/(ρκ)(也叫热电灵敏值),只与材料固有性质有关;Z 大则致冷、温差发电效果好,常用无量纲 ZT。',
+  '热电致冷': '由 p 型和 n 型半导体与金属电极构成的 Π 型元件,电流通过时在一端吸热、另一端放热(珀耳帖效应),可用来致冷。',
+  '焦耳热': '电流通过电阻产生的热 ½r_eI²(假设一半落在冷端、一半落在热端)。',
+  '洛伦兹常数': 'L = 2.44 × 10⁻⁸ WΩ/K²,电子热导率 κ_e = LTσ(维德曼–弗兰兹定律)。',
+  '晶格热导率': 'κ_ph,晶格振动(声子)传递的热导率,降低它可提高 Z;固溶体和细晶粒都可降低 κ_ph。',
+  '双极热导率': 'κ_pol,半导体中热激发产生的电子–空穴对同时参加导热引起的附加热导率。'
+};
+$('gloss').innerHTML = Object.entries(GL).map(([k, v]) => `<div><b>${k}</b>${v}</div>`).join('');
+const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; document.body.appendChild(tip);
+let tipFor = null;
+function showTip(el) { const t = el.dataset.t; tip.innerHTML = `<b>${t}</b><br>${GL[t] || ''}`; tip.hidden = false; const r = el.getBoundingClientRect(); const tw = tip.offsetWidth, th = tip.offsetHeight; let x = Math.min(window.innerWidth - tw - 12, Math.max(12, r.left)); let y = r.bottom + 6; if (y + th > window.innerHeight - 8) y = r.top - th - 6; tip.style.left = x + 'px'; tip.style.top = y + 'px'; tipFor = el; }
+document.addEventListener('mouseover', e => { const el = e.target.closest('.term'); if (el) showTip(el); });
+document.addEventListener('mouseout', e => { const el = e.target.closest('.term'); if (el && tipFor === el) { tip.hidden = true; tipFor = null; } });
+document.addEventListener('click', e => { const el = e.target.closest('.term'); if (el) { if (tipFor === el && !tip.hidden) { tip.hidden = true; tipFor = null; } else showTip(el); } else if (!e.target.closest('.tip')) { tip.hidden = true; tipFor = null; } });
+
+const T = (w, l) => `<span class="term" data-t="${w}">${l || w}</span>`;
+/* ================= 画布工具 ================= */
+let C = {};
+const VARS = ['bg','surface','surface-2','ink','muted','line','accent','atom','pos','neg','wave','c1','c2','c3','gap','grid','tick','pill','canvas','f-ui','f-num'];
+function readColors() { const cs = getComputedStyle(document.documentElement); VARS.forEach(v => C[v] = cs.getPropertyValue('--' + v).trim()); }
+const cvs = {}; let dpr = 1;
+function setup(id) { const c = $(id); cvs[id] = { c, g: c.getContext('2d'), w: 0, h: 0 }; new ResizeObserver(() => { const r = c.getBoundingClientRect(); dpr = Math.min(devicePixelRatio || 1, 2); Object.assign(cvs[id], { w: r.width, h: r.height }); c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); }).observe(c.parentElement); }
+['cvA', 'cvB'].forEach(setup);
+function begin(id) { const o = cvs[id]; o.g.setTransform(dpr, 0, 0, dpr, 0, 0); o.g.clearRect(0, 0, o.w, o.h); return o; }
+function arrow(g, x1, y1, x2, y2, col, lw = 2.2) {
+  const L = Math.hypot(x2 - x1, y2 - y1); if (L < 3) return;
+  const a = Math.atan2(y2 - y1, x2 - x1), hs = Math.min(9, L * .45);
+  g.strokeStyle = col; g.fillStyle = col; g.lineWidth = lw;
+  g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2 - Math.cos(a) * hs * .8, y2 - Math.sin(a) * hs * .8); g.stroke();
+  g.beginPath(); g.moveTo(x2, y2); g.lineTo(x2 - Math.cos(a - .45) * hs, y2 - Math.sin(a - .45) * hs); g.lineTo(x2 - Math.cos(a + .45) * hs, y2 - Math.sin(a + .45) * hs); g.closePath(); g.fill();
+}
+function pill(g, txt, x, y, col, align = 'center', size = 12) {
+  g.font = `600 ${size}px ${C['f-ui']}`; const tw = g.measureText(txt).width + 10, h = size + 7;
+  const x0 = align === 'center' ? x - tw / 2 : align === 'right' ? x - tw : x;
+  g.fillStyle = C.pill; g.beginPath(); g.roundRect ? g.roundRect(x0, y - h / 2, tw, h, 4) : g.rect(x0, y - h / 2, tw, h); g.fill();
+  g.fillStyle = col; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(txt, x0 + 5, y + .5);
+}
+function txt(g, s, x, y, col, size = 12, align = 'center', base = 'middle', weight = 500) { g.font = `${weight} ${size}px ${C['f-ui']}`; g.fillStyle = col; g.textAlign = align; g.textBaseline = base; g.fillText(s, x, y); }
+function niceStep(raw) { const p = Math.pow(10, Math.floor(Math.log10(raw))); const f = raw / p; return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p; }
+// 通用坐标系
+function axes(g, W, H, o) {
+  const { x0, x1, y0, y1, L = 46, R = 14, T = 14, B = 30, xl = '', yl = '', xt = null } = o;
+  const pw = W - L - R, ph = H - T - B, X = x => L + (x - x0) / (x1 - x0) * pw, Y = y => T + ph - (y - y0) / (y1 - y0) * ph;
+  g.strokeStyle = C.grid; g.lineWidth = 1; g.font = `10.5px ${C['f-num']}`; g.fillStyle = C.muted;
+  const ys = niceStep((y1 - y0) / 5); g.textAlign = 'right'; g.textBaseline = 'middle';
+  for (let y = Math.ceil(y0 / ys) * ys; y <= y1 + 1e-9; y += ys) { g.beginPath(); g.moveTo(L, Y(y)); g.lineTo(L + pw, Y(y)); g.stroke(); g.fillText(+y.toFixed(2) + '', L - 5, Y(y)); }
+  g.textAlign = 'center'; g.textBaseline = 'top';
+  if (xt) xt.forEach(([v, s]) => { g.beginPath(); g.moveTo(X(v), T); g.lineTo(X(v), T + ph); g.stroke(); g.fillText(s, X(v), T + ph + 5); });
+  else { const xs = niceStep((x1 - x0) / 6); for (let x = Math.ceil(x0 / xs) * xs; x <= x1 + 1e-9; x += xs) { g.beginPath(); g.moveTo(X(x), T); g.lineTo(X(x), T + ph); g.stroke(); g.fillText(+x.toFixed(2) + '', X(x), T + ph + 5); } }
+  g.strokeStyle = C.tick; g.beginPath(); g.moveTo(L, T); g.lineTo(L, T + ph); g.lineTo(L + pw, T + ph); g.stroke();
+  g.fillStyle = C.muted; g.font = `11px ${C['f-ui']}`; g.textAlign = 'left'; g.textBaseline = 'top'; g.fillText(yl, L + 5, T + 2);
+  g.textAlign = 'right'; g.textBaseline = 'bottom'; g.fillText(xl, L + pw - 4, T + ph - 3);
+  return { X, Y, L, T, pw, ph };
+}
+function curve(g, fn, a, b, X, Y, col, lw = 2, dash = [], n = 300) { g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(dash); g.beginPath(); for (let i = 0; i <= n; i++) { const x = a + (b - a) * i / n, y = fn(x); i ? g.lineTo(X(x), Y(y)) : g.moveTo(X(x), Y(y)); } g.stroke(); g.setLineDash([]); }
+
+
+const P = { t: 0, L1: 250, cs1: 1.0, cl1: 1.3, sp1: 1, ty2: 0, T2: 0.8, sa3: 1.84, sb3: -9.99, th3: 100, tc3: 0, cs3: 1, I4: 2, sa4: 20, sb4: -20, T4: 300, ef5: 7, T5: 300, tc6: 3, th6: 300, md6: 0, I7: 2, dT7: 30, S7: 400, r7: 30, k7: 2, n8: 25, kp8: 1.3, mu8: 0.12, T8: 300, x9: 0.15, L9: 100, k09: 100, cycle: 0 };
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const f1 = v => (+v).toFixed(1), f2 = v => (+v).toFixed(2), f3 = v => (+v).toFixed(3), f0 = v => (+v).toFixed(0);
+const g0 = document.createElement('canvas').getContext('2d');
+function alpha(col, a) { g0.fillStyle = col; const c = g0.fillStyle; if (c[0] === '#') { const n = parseInt(c.slice(1), 16); return `rgba(${n >> 16 & 255},${n >> 8 & 255},${n & 255},${a})`; } return c.replace(/rgba?\(([^)]*)\)/, (m, s) => `rgba(${s.split(',').slice(0, 3).join(',')},${a})`); }
+function dot(g, x, y, r, col) { g.fillStyle = col; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill(); }
+function ln(g, x1, y1, x2, y2, col, lw = 1.5, dash = []) { g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(dash); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); g.setLineDash([]); }
+function poly(g, pts, col, lw = 1.5, close = false, fill = null, dash = []) { if (!pts.length) return; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); if (close) g.closePath(); if (fill) { g.fillStyle = fill; g.fill(); } if (col) { g.strokeStyle = col; g.lineWidth = lw; g.setLineDash(dash); g.stroke(); g.setLineDash([]); } }
+function bars(g, x0, y0, W, H, items, unit, title, mx0) { const n = items.length, mx = (mx0 || Math.max(1e-9, ...items.map(it => Math.abs(it[1])))) * 1.2, bw = W / n * 0.5, zy = y0 + H / 2;
+  if (title) txt(g, title, x0 + W / 2, y0 - 6, C.muted, 12, 'center', 'bottom', 600); ln(g, x0, zy, x0 + W, zy, C.line, 1);
+  items.forEach(([lb, v, col], i) => { const cx = x0 + W / n * (i + 0.5), h = v / mx * H / 2; g.fillStyle = col; g.fillRect(cx - bw / 2, zy - Math.max(0, h), bw, Math.abs(h)); txt(g, lb, cx, y0 + H + 6, C.ink, 11.5, 'center', 'top', 600); txt(g, v.toFixed(Math.abs(v) < 10 ? 2 : 1) + (unit || ''), cx, h >= 0 ? zy - h - 3 : zy - h + 3, col, 11.5, 'center', h >= 0 ? 'bottom' : 'top', 700); }); }
+function heat(v) { v = clamp(v, 0, 1); const r = Math.round(60 + 195 * v), b = Math.round(220 - 190 * v), gg = Math.round(90 + 70 * (1 - Math.abs(v - 0.5) * 2)); return `rgb(${r},${gg},${b})`; }
+const kB = 1.380649e-23, qe = 1.602177e-19, KE = 86.17;
+const STEPS = [];
+
+/* ===================== ① 一级相变 ===================== */
+const TM = 1000, T00 = 300;
+function Tofq(q, L, cs, cl) { const q1 = cs * (TM - T00), q2 = q1 + L; return q < q1 ? T00 + q / cs : q < q2 ? TM : TM + (q - q2) / cl; }
+STEPS.push({ tab: ['① 一级相变:熔化与潜热', 'H 突变 · C_p → ∞'], aT: '恒功率加热:温度 T 随吸收的热量 Q', aS: '固体升温 → 熔点处温度不变(吸收潜热)→ 液体升温;下方晶格示意随熔化比例变乱', bT: '焓 H(T)(左)与热容 C_p(T)(右)', bS: '一级相变:H 在 T_M 处突变,ΔH = 潜热;热容 = dH/dT 在 T_M 为 δ 函数(无穷大)',
+  enter() { P.L1 = 250; P.cs1 = 1.0; P.cl1 = 1.3; this.q = 0; syncCtl(); },
+  tick(dt) { const q1 = P.cs1 * (TM - T00), q2 = q1 + P.L1, qmax = q2 + P.cl1 * 300; this.q = ((this.q || 0) + dt * qmax * 0.12 * P.sp1) % qmax; },
+  ctl: [['L1', '熔化热 q_M / (J/g)', 50, 600, 10, v => v], ['cs1', '固体热容 / (J/(g·K))', 0.4, 2, 0.05, f2], ['cl1', '液体热容 / (J/(g·K))', 0.4, 2, 0.05, f2], ['sp1', '加热快慢', 0.2, 3, 0.1, f1]],
+  lesson() { const q = this.q || 0, q1 = P.cs1 * (TM - T00), q2 = q1 + P.L1, phase = q < q1 ? '固态升温' : q < q2 ? '<b>熔化中(温度不变,吸收潜热)</b>' : '液态升温'; return `<h3>① ${T('一级相变')}(5.1.4.1)</h3>
+<p>材料发生相变时,形成新相的热效应大小与新相的形成热有关,一般规律:化合物相形成热最高,中间相居中,固溶体最小;稳定化合物形成热最高。按热力学函数在相变前后的变化,相变分为一级和二级(图 5.5 给出了相变温度与焓 H、自由能 G、熵 S、热容 C_p 的关系)。</p>
+<p>热力学分析证明:发生一级相变时,除有<b>体积突变</b>外,还伴随${T('相变潜热')}。在相变温度下 H(焓)突变,热容为无穷大。由于一级相变发生在恒温恒压下,ΔH = ΔQ_p,所以相变潜热(热效应 Q_p)可以直接从 H–T 曲线的突变量得到。这类相变很多:纯金属的三态变化、同素异构转变、共晶、包晶转变,固态的共析转变也是一级相变。</p>
+<p>以金属熔化为例(图 5.6):较低温度时随温度升高热量缓慢增加,其后逐渐加快,到熔点 T_M 时热量的增加几乎是直线上升(温度不变而吸热);高于 T_M 之后所需热量增加又变缓。T_M 下由固态变成液态吸收的热量就是${T('熔化热')} q_M。液态金属焓变化曲线比固态(晶体)的高,也就是液态热容比固态大。陶瓷材料发生一级相变时,热容也会不连续突变,如 SiO₂ 的 α-石英 ⇄ β-石英同素异构转变(图 5.7)。</p>
+<div class="eq">当前 q = ${q.toFixed(0)} J/g:${phase};T = ${Tofq(q, P.L1, P.cs1, P.cl1).toFixed(0)} K;潜热 q_M = ${P.L1} J/g(占整条升温曲线 ${(P.L1 / (P.cs1 * 700 + P.L1 + P.cl1 * 300) * 100).toFixed(0)}% 的吸热量)</div>`; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, q1 = P.cs1 * (TM - T00), q2 = q1 + P.L1, qmax = q2 + P.cl1 * 300, ax = axes(g, W, H - 70, { x0: 0, x1: qmax, y0: 200, y1: 1400, xl: '吸收热量 Q / (J/g)', yl: 'T / K', B: 40 });
+    poly(g, [[ax.X(0), ax.Y(T00)], [ax.X(q1), ax.Y(TM)], [ax.X(q2), ax.Y(TM)], [ax.X(qmax), ax.Y(TM + 300)]], C.accent, 3); const q = this.q || 0, Tq = Tofq(q, P.L1, P.cs1, P.cl1); dot(g, ax.X(q), ax.Y(Tq), 7, C.gap); ln(g, ax.X(0), ax.Y(TM), ax.X(q2), ax.Y(TM), C.muted, 1, [4, 3]); txt(g, `潜热 ${P.L1} J/g`, ax.X((q1 + q2) / 2), ax.Y(TM) - 10, C.gap, 12.5, 'center', 'bottom', 700);
+    const fr = clamp((q - q1) / P.L1, 0, 1), y0 = H - 60, n = 18; for (let i = 0; i < n; i++) { const bx = 40 + i * (W - 80) / (n - 1); for (let j = 0; j < 2; j++) { const rnd = Math.sin(i * 12.9 + j * 78.2) * 43758.5; const jx = (rnd - Math.floor(rnd) - 0.5) * 14 * (fr > (i / n) ? 1 : 0) + (q > q2 ? 3 * Math.sin(this.q * 0.3 + i) : 0), jy = (Math.sin(i * 7.7 + j * 3.1) * 43758.5 % 1) * 8 * (fr > (i / n) ? 1 : 0); dot(g, bx + jx, y0 + j * 24 + jy, 5.5, fr > (i / n) || q > q2 ? C.gap : C.c2); } } txt(g, q < q1 ? '晶体(有序)' : q < q2 ? `熔化 ${(fr * 100).toFixed(0)}%` : '液体(无序)', W / 2, H - 14, C.ink, 12.5, 'center', 'middle', 700); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, hw = W / 2, q1 = P.cs1 * (TM - T00), Hf = t => t < TM ? P.cs1 * (t - T00) : q1 + P.L1 + P.cl1 * (t - TM);
+    g.save(); const a1 = axes(g, hw, H, { x0: 300, x1: 1300, y0: 0, y1: 1000, xl: 'T / K', yl: 'H / (J/g)', L: 44, R: 8 }); poly(g, [[a1.X(300), a1.Y(0)], [a1.X(TM), a1.Y(q1)], [a1.X(TM), a1.Y(q1 + P.L1)], [a1.X(1300), a1.Y(Hf(1300))]], C.accent, 3); txt(g, 'ΔH', a1.X(TM) + 6, a1.Y(q1 + P.L1 / 2), C.gap, 12.5, 'left', 'middle', 700); g.restore();
+    g.save(); g.translate(hw, 0); const a2 = axes(g, hw, H, { x0: 300, x1: 1300, y0: 0, y1: 2.2, xl: 'T / K', yl: 'C_p / (J/(g·K))', L: 44, R: 8 }); poly(g, [[a2.X(300), a2.Y(P.cs1)], [a2.X(TM), a2.Y(P.cs1)]], C.accent, 3); poly(g, [[a2.X(TM), a2.Y(P.cl1)], [a2.X(1300), a2.Y(P.cl1)]], C.accent, 3); arrow(g, a2.X(TM), a2.Y(0.1), a2.X(TM), a2.Y(2.15), C.gap, 3); txt(g, '∞', a2.X(TM) + 8, a2.Y(2.0), C.gap, 14, 'left', 'middle', 700); g.restore(); }
+});
+
+/* ===================== ② 二级相变(朗道对比) ===================== */
+function Gl(eta, T, ty) { return ty ? 0.5 * (T - 0.8125) * eta * eta - 0.25 * eta ** 4 + eta ** 6 / 6 : 0.5 * (T - 1) * eta * eta + 0.25 * eta ** 4; }
+function etaEq(T, ty) { let bg = 1e9, be = 0; for (let e = 0; e <= 1.6; e += 0.004) { const v = Gl(e, T, ty); if (v < bg - 1e-12) { bg = v; be = e; } } return be; }
+const thermo2 = (T, ty) => { const e = etaEq(T, ty), S = -0.5 * e * e, G = Gl(e, T, ty); return { e, S, G, H: G + T * S }; };
+STEPS.push({ tab: ['② 二级相变 vs 一级(朗道)', 'H 连续 · C_p 有限跳变'], aT: '朗道自由能 G(η) 随温度:谷底位置 = 序参量', aS: '二级(默认):T > T_c 时谷在 η = 0,降温后谷底连续地向 η ≠ 0 移动;一级:出现第二个谷,两谷等深时 η 突跳', bT: 'η(T)、熵 S(T)、焓 H(T)、热容 C_p 的行为', bS: '二级:η、S、H 连续,C_p 有限跳变(ΔC_p);一级:η、S、H 突跳,C_p 为 δ 峰(潜热)',
+  enter() { P.ty2 = 0; P.T2 = 1.2; syncCtl(); },
+  ctl: [['ty2', '相变类型', 0, 1, 1, v => v ? '一级相变' : '二级相变'], ['T2', '温度 T(T_c = 1)', 0.5, 1.5, 0.005, f3]],
+  lesson() { const th = thermo2(P.T2, P.ty2); return `<h3>② ${T('二级相变')}(5.1.4.2)与一、二级的对比</h3>
+<p>二级相变大都发生在一个有限的温度范围:相变时焓也变化,但<b>不像一级相变那样突变</b>(H 连续);热容 C_p 在转变温度附近也有剧烈变化,但为<b>有限值</b>(图 5.5(b))。这类相变包括磁性转变、部分材料的有序–无序转变(有人认为部分属于一级)、超导转变。例:CuCl₂ 在 24 K 的磁性转变(图 5.8);纯铁加热时在 A₂ 点的磁性转变对热容影响比较显著(图 5.9)。</p>
+<table class="ctab"><tr><th></th><th>一级相变</th><th>二级相变</th></tr><tr><td>H(焓)</td><td>突变,ΔH = 潜热</td><td>连续</td></tr><tr><td>体积 V</td><td>突变</td><td>连续</td></tr><tr><td>C_p</td><td>T_M 处无穷大(δ 函数)</td><td>转变点有限跳变 / 峰</td></tr><tr><td>例</td><td>熔化、同素异构、共晶、包晶、共析</td><td>磁性转变、有序–无序、超导</td></tr></table>
+<p><b>用朗道理论把两类放在同一框架里</b>(这是本页补充的统一解释,书中只给了图 5.5):用${T('序参量')} η 描写有序程度,自由能 G(η,T) 按 η 展开。<b>二级</b>:G = ½a(T − T_c)η² + ¼bη⁴,平衡 η² = a(T_c − T)/b(T &lt; T_c)连续从 0 长出;熵 S = −½aη² 连续,但斜率跳变,所以 C_p = T dS/dT 有<b>有限跳变</b> ΔC_p = a²T_c/(2b)。<b>一级</b>:四次项为负,再加六次项 G = ½a(T − T₀)η² − ¼bη⁴ + ⅙cη⁶,在 T₁ 两个谷等深,η 从 0 直接跳到有限值,S 跳变,潜热 L = T₁ΔS,C_p 为 δ 峰。</p>
+<div class="eq">当前 ${P.ty2 ? '一级' : '二级'},T = ${f3(P.T2)}:η = ${f3(th.e)},S = ${f3(th.S)},H = ${f3(th.H)}(相对单位)${P.ty2 ? ';一级跃迁点在 T₁ = 1.000:η 由 0 突变到 0.866,潜热 L = T₁ΔS = 0.375' : ';二级:T_c = 1,ΔC_p = 0.5(比较 T = 0.99 与 1.01 的 C_p)'}</div>`; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, ty = P.ty2, ymin = -0.2, ymax = 0.25, ax = axes(g, W, H, { x0: 0, x1: 1.5, y0: ymin, y1: ymax, xl: '序参量 η', yl: 'G(η) − G(0)' }); [0.7, 0.9, 1.0, 1.15].forEach((t, i) => curve(g, e => Gl(e, t, ty), 0, 1.5, ax.X, ax.Y, alpha(C.muted, 0.35), 1.2, [4, 3], 80)); curve(g, e => clamp(Gl(e, P.T2, ty), ymin, ymax), 0, 1.5, ax.X, ax.Y, C.accent, 3, [], 100); const th = thermo2(P.T2, ty); dot(g, ax.X(th.e), ax.Y(clamp(th.G, ymin, ymax)), 8, C.gap); txt(g, `η = ${f2(th.e)}`, ax.X(th.e) + 8, ax.Y(clamp(th.G, ymin, ymax)) - 14, C.gap, 13, 'left', 'bottom', 700); txt(g, '灰虚线:T = 0.7 / 0.9 / 1.0 / 1.15', ax.X(1.48), ax.Y(0.23), C.muted, 11.5, 'right'); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, ty = P.ty2, hw = W / 2, hh = H / 2, Ts = []; for (let t = 0.5; t <= 1.5; t += 0.01) Ts.push(t); const D = Ts.map(t => thermo2(t, ty));
+    const panel = (x, y, title, f, y0, y1, col) => { g.save(); g.translate(x, y); const a = axes(g, hw, hh, { x0: 0.5, x1: 1.5, y0, y1, xl: 'T', yl: title, L: 44, R: 8, T: 10, B: 30 }); const pts = []; Ts.forEach((t, i) => pts.push([a.X(t), a.Y(clamp(f(i), y0, y1))])); poly(g, pts, col, 2.6); const ti = Math.round((P.T2 - 0.5) / 0.01); dot(g, a.X(P.T2), a.Y(clamp(f(clamp(ti, 0, Ts.length - 1)), y0, y1)), 5, C.ink); g.restore(); };
+    panel(0, 0, 'η', i => D[i].e, 0, 1.1, C.accent); panel(hw, 0, 'S', i => D[i].S, -0.5, 0.05, C.c2); panel(0, hh, 'H', i => D[i].H, -0.5, 0.2, C.c3); panel(hw, hh, 'C_p(相对)', i => i > 0 && i < Ts.length - 1 ? Ts[i] * (D[i + 1].S - D[i - 1].S) / 0.02 : 0, 0, 1.3, C.gap); }
+});
+
+/* ===================== ③ 塞贝克效应 ===================== */
+STEPS.push({ tab: ['③ 塞贝克效应', '温差 → 电动势'], aT: '一根棒两端温度不同:载流子从热端扩散到冷端,建立电场', aS: '左热右冷;载流子(电子)的无规扩散在冷端堆积 → 冷端带负电,形成反向电场;平衡时两端电位差 = S·ΔT', bT: '回路 A–B 的热电动势 E_AB = S_AB ΔT', bS: '相对塞贝克系数 S_AB = S_A − S_B(代数相加);S 的符号决定电流方向',
+  enter() { P.sa3 = 1.84; P.sb3 = -9.99; P.th3 = 100; P.tc3 = 0; this.ps = null; syncCtl(); },
+  tick(dt) { if (!this.ps) { this.ps = []; for (let i = 0; i < 160; i++) this.ps.push({ x: Math.random(), y: Math.random() }); } const dT = P.th3 - P.tc3, sgn = P.sa3 >= 0 ? -1 : 1; this.ps.forEach(p => { const T1 = 0.4 + 1.4 * (1 - p.x) * (dT > 0 ? 1 : 0.3), s = 0.012 * Math.sqrt(T1) * 1.2; p.x += s * (Math.random() - 0.5) * 2; p.y += s * (Math.random() - 0.5) * 2; if (p.x < 0) p.x = -p.x; if (p.x > 1) p.x = 2 - p.x; if (p.y < 0) p.y = -p.y; if (p.y > 1) p.y = 2 - p.y; }); },
+  ctl: [['sa3', '材料 A 的 S_A / (μV/K)', -60, 60, 0.1, f1], ['sb3', '材料 B 的 S_B / (μV/K)', -60, 60, 0.1, f1], ['th3', '热端温度 T_h / ℃', 0, 1000, 10, v => v], ['tc3', '冷端温度 T_c / ℃', 0, 500, 10, v => v]],
+  lesson() { const dT = P.th3 - P.tc3, SAB = P.sa3 - P.sb3, E = SAB * dT; return `<h3>③ ${T('塞贝克效应')}(5.4.1.1、5.4.2)</h3>
+<p>温度测量中广泛使用的热电偶,就是根据 1821 年 Seebeck 发现的热电效应制造的。两种不同材料 A、B(导体或半导体)组成回路,两接触处温度不同,回路中就存在电动势;其大小与材料和温度有关,温差较小时与温度差成线性:</p>
+<div class="eq">E_AB = S_AB ΔT  (5.99a)   ${T('塞贝克系数')} S_AB:A 与 B 间的相对塞贝克系数;S_AB = S_A − S_B  (5.99b)
+规定:冷端电流由 A 流向 B 时 S_AB 为正,E_AB 也为正</div>
+<p><b>微观机理(5.4.2)</b>:假如一根金属或半导体棒两端保持温度差,热端载流子趋向于向冷端运动。设载流子是电子,它们离开热端运动到冷端后,冷端电子数增多变成负的,形成电场,立即使电子向与热流引起的运动相反的方向运动;两种过程平衡时棒两端建立起电位差。用热电势系数(${T('热电势系数')})表征这种能力:</p>
+<div class="eq">S = dV/dT  (5.102)   dV 是温差 dT 两端建立的电位差;对 n 型(载流子为电子)S &lt; 0,p 型 S &gt; 0</div>
+<div class="eq">当前 S_A = ${f1(P.sa3)},S_B = ${f1(P.sb3)} μV/K → S_AB = ${f1(SAB)} μV/K;ΔT = ${dT} K → E_AB = <b>${(E / 1000).toFixed(3)} mV</b>${E === 0 ? '(为 0:同种材料回路定律)' : ''}</div>
+<p>(默认 S_A = 1.84 μV/K 是书中表 5.15 中 Cu 在 300 K 的绝对热电势系数;S_B = −9.99 取表中 Pd 的数值量级,仅作示例。)</p>`; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, x0 = 40, x1 = W - 40, y0 = 60, y1 = H - 60, dT = P.th3 - P.tc3, th = x => 1 - (x - x0) / (x1 - x0), sx = x => x0 + x * (x1 - x0), sy = y => y0 + y * (y1 - y0);
+    for (let i = 0; i < 40; i++) { g.fillStyle = heat(dT > 0 ? 1 - i / 39 * 0.9 : 0.5); g.fillRect(x0 + i * (x1 - x0) / 40, y0, (x1 - x0) / 40 + 1, y1 - y0); } g.strokeStyle = C.ink; g.lineWidth = 1.5; g.strokeRect(x0, y0, x1 - x0, y1 - y0);
+    const neg = P.sa3 < 0; (this.ps || []).forEach(p => dot(g, sx(p.x), sy(p.y), 3.2, neg ? '#1F5FBF' : '#C0392B')); const V = (P.sa3 * dT) / 1000; txt(g, `热端 ${P.th3} ℃`, x0 + 4, y0 - 10, '#C0392B', 13, 'left', 'bottom', 700); txt(g, `冷端 ${P.tc3} ℃`, x1 - 4, y0 - 10, '#2F6FB3', 13, 'right', 'bottom', 700);
+    txt(g, `载流子:${neg ? '电子(n 型,S<0)' : '空穴(p 型,S>0)'}`, W / 2, y1 + 26, C.ink, 13, 'center', 'middle', 700); txt(g, `两端电位差 V = S_A ΔT = ${V.toFixed(3)} mV`, W / 2, y1 + 46, C.gap, 13.5, 'center', 'middle', 700); arrow(g, (x0 + x1) / 2 + 60 * (neg ? 1 : -1), (y0 + y1) / 2, (x0 + x1) / 2 - 60 * (neg ? 1 : -1), (y0 + y1) / 2, C.accent, 2.4); txt(g, '内建电场 E', (x0 + x1) / 2, (y0 + y1) / 2 - 12, C.accent, 12.5, 'center', 'bottom', 700); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, SAB = P.sa3 - P.sb3, ax = axes(g, W, H, { x0: 0, x1: 1000, y0: -Math.max(1, Math.abs(SAB) * 1.0), y1: Math.max(1, Math.abs(SAB) * 1.0), xl: 'ΔT / K', yl: 'E_AB / mV' }); ln(g, ax.X(0), ax.Y(0), ax.X(1000), ax.Y(0), C.line, 1); const E = d => SAB * d / 1000; ln(g, ax.X(0), ax.Y(0), ax.X(1000), ax.Y(E(1000)), C.accent, 3); const d = P.th3 - P.tc3; dot(g, ax.X(clamp(d, 0, 1000)), ax.Y(E(d)), 7, C.gap); txt(g, `斜率 S_AB = ${f1(SAB)} μV/K`, ax.X(30), ax.Y(E(1000) * 0.15 + (E(1000) >= 0 ? 0.4 : -0.4) * 0), C.accent, 12.5, 'left', 'bottom', 700); }
+});
+
+/* ===================== ④ 珀耳帖与汤姆逊 ===================== */
+STEPS.push({ tab: ['④ 珀耳帖与汤姆逊效应', '塞贝克的逆过程 · 三者关系'], aT: '电流通过 A–B 回路:一个接头吸热、一个放热', aS: '红 = 放热,蓝 = 吸热;电流反向两接头互换;箭头 = 电流方向', bT: '三个系数的关系', bS: 'Π_A = T S_A;S_A = ∫₀ᵀ (σ_A/T) dT;柱 = 当前 Π_AB = T S_AB 与汤姆逊热(随 I、dT/dx)',
+  enter() { P.I4 = 2; P.sa4 = 20; P.sb4 = -20; P.T4 = 300; syncCtl(); },
+  tick(dt) { P.t += dt; },
+  ctl: [['I4', '电流 I / A(负为反向)', -5, 5, 0.1, f1], ['sa4', 'S_A / (μV/K)', -100, 100, 1, v => v], ['sb4', 'S_B / (μV/K)', -100, 100, 1, v => v], ['T4', '接头温度 T / K', 200, 800, 10, v => v]],
+  lesson() { const SAB = (P.sa4 - P.sb4) * 1e-6, Pi = P.T4 * SAB, q = Pi * P.I4; return `<h3>④ 珀耳帖效应与汤姆逊效应(5.4.1.2–5.4.1.3)</h3>
+<p><b>${T('珀耳帖效应')}</b>(1834):两种不同金属组成回路并有电流通过,使两种金属的一个接头处放热、另一个接头处吸热;电流方向相反则吸、放热接头互换。</p>
+<div class="eq">q_AB = Π_AB I  (5.100a)   Π_AB = Π_A − Π_B  (5.100b)   Π_AB 相对珀耳帖系数;规定电流由 A 流向 B 时有热的吸收</div>
+<p><b>${T('汤姆逊效应')}</b>(1851):汤姆逊根据热力学理论证明珀耳帖效应是塞贝克效应的逆过程,并预测:在有温度梯度的均匀导体中通电流会产生吸热和放热。设吸热率为 q_A:</p>
+<div class="eq">q_A = σ_A j (dT/dx)  (5.101a)   σ_A 汤姆逊系数,j 电流密度;规定电流方向与温度梯度同向、吸热时 σ_A 取正</div>
+<p>三个系数的关系(已证明):</p>
+<div class="eq">S_A = ∫₀ᵀ (σ_A/T) dT  (5.101b)    Π_A = T S_A  (5.101c)</div>
+<p>1909–1911 年 E. Altenkirch 导出热电转换效率,其后开始热电转换应用试验;现在热电材料广泛用于加热、致冷和发电,特别是温差发电。</p>
+<div class="eq">当前 S_AB = ${(P.sa4 - P.sb4)} μV/K,T = ${P.T4} K:Π_AB = T S_AB = ${(Pi * 1e3).toFixed(1)} mV(= W/A),I = ${f1(P.I4)} A → 珀耳帖热 q_AB = ${(q * 1e3).toFixed(1)} mW(${q > 0 ? '接头 A→B 处吸热,B→A 处放热' : q < 0 ? '反向:吸放热互换' : '无电流'})</div>`; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, I = P.I4, cx = W / 2, cy = H / 2, rx = W * 0.32, ry = H * 0.28, q = I * P.T4 * (P.sa4 - P.sb4) * 1e-6, jL = [cx - rx, cy], jR = [cx + rx, cy]; g.strokeStyle = C.accent; g.lineWidth = 6; g.beginPath(); g.moveTo(jL[0], jL[1]); g.lineTo(cx - rx, cy - ry); g.lineTo(cx, cy - ry); g.stroke(); g.strokeStyle = C.c2; g.beginPath(); g.moveTo(cx, cy - ry); g.lineTo(cx + rx, cy - ry); g.lineTo(jR[0], jR[1]); g.stroke(); g.strokeStyle = C.accent; g.beginPath(); g.moveTo(jR[0], jR[1]); g.lineTo(cx + rx, cy + ry); g.lineTo(cx, cy + ry); g.stroke(); g.strokeStyle = C.c2; g.beginPath(); g.moveTo(cx, cy + ry); g.lineTo(cx - rx, cy + ry); g.lineTo(jL[0], jL[1]); g.stroke();
+    txt(g, 'A', cx - rx / 2, cy - ry - 14, C.accent, 15, 'center', 'bottom', 700); txt(g, 'B', cx + rx / 2, cy - ry - 14, C.c2, 15, 'center', 'bottom', 700); const hot = q > 0 ? 1 : -1, tm = P.t; for (let k = 0; k < 8; k++) { const u = ((tm * 0.25 * Math.sign(I || 1) + k / 8) % 1 + 1) % 1; const ang = u * TAU, px = cx + (rx + 6) * Math.cos(ang) * 1, py = cy + (ry + 6) * Math.sin(ang); dot(g, px, py, 4, C.gap); } [[jL, q > 0], [jR, q < 0]].forEach(([j, abs], i) => { const col = abs ? '#2F6FB3' : '#C0392B'; if (Math.abs(q) > 1e-6) { g.fillStyle = alpha(col, 0.28); g.beginPath(); g.arc(j[0], j[1], 28 + Math.min(30, Math.abs(q) * 400), 0, TAU); g.fill(); } dot(g, j[0], j[1], 8, Math.abs(q) > 1e-6 ? col : C.muted); txt(g, Math.abs(q) < 1e-6 ? '' : (abs ? '吸热' : '放热'), j[0] + (i ? 14 : -14), j[1], col, 13, i ? 'left' : 'right', 'middle', 700); }); txt(g, `I = ${f1(I)} A`, cx, cy, C.ink, 14, 'center', 'middle', 700); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, SAB = (P.sa4 - P.sb4) * 1e-6, Pi = P.T4 * SAB * 1e3; const ax = axes(g, W, H, { x0: 100, x1: 800, y0: -Math.max(5, Math.abs((P.sa4 - P.sb4) * 800e-6 * 1e3)), y1: Math.max(5, Math.abs((P.sa4 - P.sb4) * 800e-6 * 1e3)), xl: 'T / K', yl: 'Π_AB = T S_AB / mV' }); ln(g, ax.X(100), ax.Y(0), ax.X(800), ax.Y(0), C.line, 1); curve(g, t => t * SAB * 1e3, 100, 800, ax.X, ax.Y, C.accent, 3); dot(g, ax.X(P.T4), ax.Y(Pi), 7, C.gap); txt(g, `Π = ${Pi.toFixed(1)} mV`, ax.X(P.T4) + 10, ax.Y(Pi) - 12, C.gap, 13, 'left', 'bottom', 700); txt(g, 'S 恒定时 Π ∝ T', ax.X(780), ax.Y(0) + 18, C.muted, 12, 'right'); }
+});
+
+/* ===================== ⑤ 绝对热电势系数 ===================== */
+const CUD = [[100, 1.19], [200, 1.29], [273, 1.70], [300, 1.84], [400, 2.34], [500, 2.83], [600, 3.33], [700, 3.83], [800, 4.34], [900, 4.85], [1000, 5.36], [1100, 5.88], [1200, 6.40], [1300, 6.91]];
+STEPS.push({ tab: ['⑤ 绝对热电势系数 S(T)', 'Mott–Jones'], aT: '贵金属(Cu)热电势系数 S 随温度:理论 vs 书中表 5.15', aS: '线 = S = π²k²T/(2eE_F)(E_F 可调);圆点 = 表 5.15 的 Cu 实测;低温偏离线性(声子拖曳等),德拜温度以上才符合公式', bT: '贵金属 vs 过渡族金属:斜率比较', bS: '过渡金属 s、d 带重叠,“相当费密能”(E₀−E_F)仅约 1 eV,S 至少是贵金属的 2 倍,且线性好',
+  enter() { P.ef5 = 7; P.T5 = 300; syncCtl(); },
+  ctl: [['ef5', '费密能 E_F / eV', 3, 12, 0.1, f1], ['T5', '温度 T / K', 100, 1400, 10, v => v]],
+  lesson() { const S1 = Math.PI ** 2 / 2 * KE * (kB * P.T5 / qe) / P.ef5, S2 = Math.PI ** 2 / 6 * KE * (kB * P.T5 / qe) / 1; return `<h3>⑤ 绝对热电势系数(5.4.2 后半)</h3>
+<p>Mott 和 Jones 用量子力学处理金属热电性,得到热电势系数 S 的一般表达式:</p>
+<div class="eq">S = (π²/3)(k²T/e) · ∂[ln σ_e(E)]/∂E |_(E = E_F)  (5.103)   k 玻尔兹曼常量,σ 电导率,E_F 费密能;正常金属和合金在德拜温度以上有效</div>
+<p>结合具体能带结构,可得不同类金属的具体式:</p>
+<div class="chain"><div>单价贵金属(Cu、Ag、Au):S = −(π²/2)(k²T)/(eE_F)  μV/℃  (5.104)</div><div>过渡族金属(s 带与 d 带重叠):S = −(π²/6)(k²T)/(e(E₀ − E_F))  (5.105)(E₀ 为 d 带最高能级)</div></div>
+<p>贵金属 E_F ≈ 6 eV,而过渡族金属及其低浓度合金的“相当”费密能 |E₀ − E_F| 只有约 1 eV;比较两式可见,过渡族金属及低浓度合金的 S 至少是一价贵金属的 2 倍,所以同样温度下过渡金属热电偶比贵金属的热电势更大,且热电势与温度关系线性很好(图 5.77:铂和铂–铑的 S 随 T 极好线性,符合式 5.105 的预测)。对 (5.105) 微分:dS/dT ≈ −π²k²/[6e(E₀ − E_F)](5.106);低浓度合金 (E₀ − E_F) 基本不变,所以 S 变化一般不超过 20%,随温度线性、斜率为负。式 (5.103) 对半导体也成立,而且半导体的 S 一般比金属大许多,构成的热电器件应用很多。</p>
+<div class="eq">k/e = 86.17 μV/K。当前 T = ${P.T5} K:贵金属 E_F = ${f1(P.ef5)} eV → S = ${S1.toFixed(2)} μV/K(表 5.15 的 Cu:300 K 为 1.84,1000 K 为 5.36);过渡金属(E₀−E_F = 1 eV)→ |S| = ${S2.toFixed(2)} μV/K(取正数比较大小)</div>`; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, ax = axes(g, W, H, { x0: 0, x1: 1400, y0: 0, y1: 8, xl: 'T / K', yl: 'S / (μV/K)' }); curve(g, t => Math.PI ** 2 / 2 * KE * (kB * t / qe) / P.ef5, 0, 1400, ax.X, ax.Y, C.accent, 2.8); CUD.forEach(([t, s]) => dot(g, ax.X(t), ax.Y(s), 4.5, C.gap)); dot(g, ax.X(P.T5), ax.Y(Math.PI ** 2 / 2 * KE * (kB * P.T5 / qe) / P.ef5), 7, C.ink); txt(g, '圆点:表 5.15 中 Cu', ax.X(1380), ax.Y(0.6), C.gap, 12.5, 'right', 'middle', 700); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, ax = axes(g, W, H, { x0: 0, x1: 1400, y0: 0, y1: 40, xl: 'T / K', yl: '|S| / (μV/K)' }); curve(g, t => Math.PI ** 2 / 2 * KE * (kB * t / qe) / 6, 0, 1400, ax.X, ax.Y, C.accent, 2.6); curve(g, t => Math.PI ** 2 / 6 * KE * (kB * t / qe) / 1, 0, 1400, ax.X, ax.Y, C.gap, 2.6); txt(g, '贵金属 E_F = 6 eV', ax.X(1380), ax.Y(Math.PI ** 2 / 2 * KE * (kB * 1380 / qe) / 6) + 16, C.accent, 12.5, 'right', 'middle', 700); txt(g, '过渡金属 (E₀−E_F)= 1 eV', ax.X(1380), ax.Y(Math.PI ** 2 / 6 * KE * (kB * 1380 / qe)) - 12, C.gap, 12.5, 'right', 'middle', 700); }
+});
+
+/* ===================== ⑥ 热电偶测温 ===================== */
+const TCS = [['B (Pt70Rh30–Pt94Rh6)', 6, 273, 2093], ['R (Pt87Rh13–Pt)', 12, 223, 2040], ['S (Pt90Rh10–Pt)', 10, 223, 2040], ['N (Ni84Cr14.5Si1.5–Ni54.9Si45Mg0.1)', 39, 3, 1645], ['K (Ni90Cr10–Ni95Al2Mn2Si1)', 41, 3, 1645], ['J (Fe–Ni45Cu55)', 52, 63, 1473], ['E (Ni90Cr10–Ni45Cu55)', 68, 3, 1273], ['T (Cu–Ni45Cu55)', 43, 3, 673]];
+STEPS.push({ tab: ['⑥ 热电偶回路定律与选型', '三个定律 · 常用热电极'], aT: '回路:热端 T₁ — 中间导体 C — 冷端(参考 T₀ = 0 ℃)', aS: '中间导体两端无温差 → 对热电势没有影响(中间导体定律);E = ∫(S_A − S_B)dT 对各温度间隔可相加(连续温度定律)', bT: '所选热电偶的 E–T 近似线性与使用范围', bS: '蓝实线 = 标准使用温度范围内;S 取常用近似值(μV/℃,书中表 5.16 只给成分与使用温度)',
+  enter() { P.tc6 = 4; P.th6 = 300; P.md6 = 0; syncCtl(); },
+  ctl: [['tc6', '热电偶型号', 0, 7, 1, v => TCS[v][0].split(' ')[0]], ['th6', '测温端温度 T / ℃', 0, 1800, 10, v => v], ['md6', '回路中插入中间导体', 0, 1, 1, v => v ? '插入(两端同温)' : '无']],
+  lesson() { const c = TCS[P.tc6], E = c[1] * P.th6 / 1000, inR = P.th6 + 273 >= c[2] && P.th6 + 273 <= c[3]; return `<h3>⑥ 热电偶回路定律与热电极材料(5.4.3.1)</h3>
+<p>热电偶用两支导体(${T('热电极')})构成,要求具有:① 热电势与温度的线性关系好;② 热电势系数 S 大;③ 材料性质有复制性和温度–热电势关系的稳定性。因热电稳定性要求,合金电极材料大都是置换固溶体。纯铂熔点高、氧化性气氛中热电性稳定,广泛用作参考电极(表 5.15)。热电刻度的${T('参考温度')}在实用上取 0 ℃(冰水混合物,0.1 MPa),因具普遍性且可精确复制。</p>
+<div class="chain"><div><b>均质回路定律</b>:两支均匀的同质电极构成回路,回路热电势为零(由 5.99a 得到)。</div><div><b>${T('中间导体定律')}</b>:均匀导体两端没有温差时,尽管导体上有温度梯度,其净热电势仍为零;只要结点处不存在温差,串联多个这样的导体不影响热电势刻度。</div><div><b>${T('连续温度定律')}</b>:E_AB = ∫_(T₀)^(T₃)(S_A − S_B)dT = ∫_(T₀)^(T₁) + ∫_(T₁)^(T₂) + ∫_(T₂)^(T₃)(5.107),各温度间隔测得的热电势之和等于总热电势。</div></div>
+<p>这些定律是理解热电偶补偿导线的选择和正确使用的基础。铂基热电偶抗氧化强、比其他热电偶稳定,Pt–Pt90Rh10 作 630.74 ℃ 到金凝固点 1064.43 ℃ 的国际实用温标内插仪器。注意:铂基热电偶不应暴露在中子辐射环境中(Rh 中子俘获截面大,转变为 Pd 改变热电性);不能暴露在真空或还原气氛、含 H₂、CO、CH₄、有机蒸气以及 P、S、As、Zn、Cd、Hg、Pb 的气氛中,常套陶瓷保护管;使用中热电性缓慢变化,需定期检定。标准化型号见下表(表 5.16)。W–Re 热电偶(相对 S ≈ 16–17 μV/℃)用于很高温,惰性干燥氢或真空中可用到 2760 ℃,短时 3000 ℃,正常 2315 ℃;低温用 Cu–康铜(T)、Fe–康铜(J):Pt–Rh/Pt 热电势在 −140 ℃ 以下经过极小值,继续降温反而升高,不能使用,而 Fe–康铜可用到 −190 ℃。</p>
+<div class="eq">当前 ${c[0]}:使用温度范围 ${c[2]}–${c[3]} K(${c[2] - 273}–${c[3] - 273} ℃);S ≈ ${c[1]} μV/℃ → T = ${P.th6} ℃ 时 E ≈ <b>${E.toFixed(2)} mV</b>(参考端 0 ℃)${inR ? '' : ' —— <b>超出适用范围,读数不可靠</b>'}${P.md6 ? ';插入中间导体后读数仍为同一值 ✓' : ''}</div>
+<p>S 值(B 6、R 12、S 10、N 39、K 41、J 52、E 68、T 43 μV/℃)是工程上常用的平均量级,不是书里的数据;热电势与温度实际是弱非线性。</p>`; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, y = H * 0.45, x0 = 60, x1 = W - 60, Th = P.th6; const seg = (a, b, col) => { ln(g, a, y, b, y, col, 6); }; seg(x0, W * 0.35, C.accent); seg(W * 0.35, W * 0.65, P.md6 ? C.c3 : C.accent); seg(W * 0.65, x1, C.accent); dot(g, x0, y, 14, heat(Th / 1800)); dot(g, x1, y, 14, heat(0)); txt(g, `热端 ${Th} ℃`, x0, y - 26, '#C0392B', 13, 'center', 'bottom', 700); txt(g, '参考端 0 ℃', x1, y - 26, '#2F6FB3', 13, 'center', 'bottom', 700); if (P.md6) { g.fillStyle = alpha(C.c3, 0.2); g.fillRect(W * 0.35, y - 20, W * 0.3, 40); txt(g, '中间导体 C(两端同温)', W / 2, y + 36, C.c3, 12.5, 'center', 'top', 700); }
+    const E = TCS[P.tc6][1] * Th / 1000; txt(g, `E = ${E.toFixed(2)} mV`, W / 2, H * 0.8, C.gap, 18, 'center', 'middle', 700); txt(g, 'E = ∫(S_A − S_B)dT(连续温度定律)', W / 2, H * 0.9, C.muted, 12.5, 'center'); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, c = TCS[P.tc6], ax = axes(g, W, H, { x0: 0, x1: 2000, y0: 0, y1: 140, xl: 'T / ℃', yl: 'E / mV(近似线性)' }); TCS.forEach((t, i) => { const lo = Math.max(0, t[2] - 273), hi = t[3] - 273; poly(g, [[ax.X(lo), ax.Y(t[1] * lo / 1000)], [ax.X(hi), ax.Y(t[1] * hi / 1000)]], i === P.tc6 ? C.accent : alpha(C.muted, 0.5), i === P.tc6 ? 4 : 1.8); txt(g, t[0].split(' ')[0], ax.X(hi) + 4, ax.Y(t[1] * hi / 1000), i === P.tc6 ? C.accent : C.muted, 11.5, 'left', 'middle', i === P.tc6 ? 700 : 500); }); dot(g, ax.X(P.th6), ax.Y(c[1] * P.th6 / 1000), 6, C.gap); }
+});
+
+/* ===================== ⑦ 热电致冷原理 ===================== */
+STEPS.push({ tab: ['⑦ 热电致冷原理', 'Q_c = S T_c I − ½rI² − κΔT'], aT: 'p–n 热电元件(Π 型):电流方向使左端吸热(致冷)、右端放热', aS: '绿箭头 = 珀耳帖热(可逆);红 = 焦耳热(一半一半);蓝 = 热导回流 κΔT;三者之差 = 实际净吸热 Q_c', bT: '吸热量 Q_c 随电流:抛物线,有最大值', bS: 'I_max = S T_c/r 时 Q_c,max = κ(Z T_c²/2 − ΔT);超过则焦耳热占优,吸热量反而下降',
+  enter() { P.I7 = 2; P.dT7 = 30; P.S7 = 400; P.r7 = 30; P.k7 = 2; syncCtl(); },
+  tick(dt) { P.t += dt; },
+  ctl: [['I7', '电流 I / A', 0, 10, 0.05, f2], ['dT7', '温差 ΔT = T_h − T_c / K', 0, 80, 1, v => v], ['S7', '相对塞贝克系数 S_e / (μV/K)', 100, 600, 10, v => v], ['r7', '元件电阻 r_e / mΩ', 5, 100, 1, v => v], ['k7', '元件热导 κ_e / (mW/K)', 0.5, 10, 0.1, f1]],
+  lesson() { const S = P.S7 * 1e-6, r = P.r7 * 1e-3, kp = P.k7 * 1e-3, Th = 300, Tc = Th - P.dT7, I = P.I7, Qc = S * Tc * I - 0.5 * r * I * I - kp * P.dT7, Qh = S * Th * I + 0.5 * r * I * I - kp * P.dT7, W = Qh - Qc, Z = S * S / (r * kp), Im = S * Tc / r, Qm = kp * (Z * Tc * Tc / 2 - P.dT7), cop = W > 0 ? Qc / W : 0; return `<h3>⑦ ${T('热电致冷')}原理与最佳电流(5.4.3.2)</h3>
+<p>虽然都应用热电效应,但温差发电和热电致冷对热电材料的要求不同。以致冷为例:把塞贝克回路中的材料 B 换成 p 型半导体(S_p &gt; 0),A 换成 n 型(S_n &lt; 0),再接金属电极 C,就构成热电转换的 Π 型(或 U 型)元件,相对塞贝克系数 S_pn = S_p − S_n = S_p + |S_n|。电极用 Cu、Ag 等热导率比元件(Bi₂Te₃ 系)高 200 倍以上的金属,对半导体高低温端温度几乎没有影响。电流由 n 型流向 p 型,由于珀耳帖效应:左侧 p–n 结电极处吸热(冷端 T_c),右侧放热(热端 T_h)。元件吸放热量的简单计算:</p>
+<div class="eq">|Q_c| = S_e T_c I − ½ r_e I² − κ_e ΔT  (5.108)
+|Q_h| = S_e T_h I + ½ r_e I² − κ_e ΔT  (5.109)(扫描件中符号丢失,按能量守恒写成该形式)</div>
+<p>第一项是珀耳帖热(可逆吸放热;S_e 是平均值,其中已含汤姆逊效应的影响);第二项是电流流过 p 和 n 产生的${T('焦耳热')}(假设各占一半,与实际结果很接近);第三项是通过 p、n 型半导体的热流(ΔT = T_h − T_c)。为获得最大吸热,对 I 微分(dQ_c/dI = 0):</p>
+<div class="eq">I_max = S_e T_c / r_e  (5.110)   Q_c,max = S_e² T_c²/(2 r_e) − κ_e ΔT = κ_e (Z T_c²/2 − ΔT)  (5.111–5.112),Z = S_e²/(r_e κ_e)</div>
+<p>要有好的吸热效果,必须 Z 大、κ_e 大。Z 称为热电元件的灵敏值(优值,见下面两步)。</p>
+<div class="eq">当前(T_h = 300 K,T_c = ${Tc} K):Q_c = ${(Qc * 1e3).toFixed(0)} mW,Q_h = ${(Qh * 1e3).toFixed(0)} mW,电功率 Q_h − Q_c = ${(W * 1e3).toFixed(0)} mW;COP = Q_c/W = ${cop.toFixed(2)}
+Z = ${(Z * 1e3).toFixed(2)} × 10⁻³ /K(ZT = ${(Z * 300).toFixed(2)});I_max = ${Im.toFixed(2)} A,Q_c,max = ${(Qm * 1e3).toFixed(0)} mW</div>
+<p>元件参数(S_e 400 μV/K、r_e 30 mΩ、κ_e 2 mW/K)取 Bi₂Te₃ 单对元件的典型量级,不是书中数字。</p>`; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, S = P.S7 * 1e-6, r = P.r7 * 1e-3, kp = P.k7 * 1e-3, Th = 300, Tc = Th - P.dT7, I = P.I7, Qc = S * Tc * I - 0.5 * r * I * I - kp * P.dT7, Pe = S * Tc * I, Jl = 0.5 * r * I * I, Kl = kp * P.dT7, mx = Math.max(Pe, Jl, Kl, Math.abs(Qc), 1e-6), cy = H * 0.5, xp = W * 0.37, xn = W * 0.63, hh = H * 0.28;
+    g.fillStyle = alpha('#C0392B', 0.2); g.fillRect(xp - 40, cy - hh, 80, hh * 2); g.fillStyle = alpha('#2F6FB3', 0.2); g.fillRect(xn - 40, cy - hh, 80, hh * 2); txt(g, 'p 型', xp, cy - hh + 14, '#C0392B', 14, 'center', 'middle', 700); txt(g, 'n 型', xn, cy - hh + 14, '#2F6FB3', 14, 'center', 'middle', 700); g.fillStyle = C.muted; g.fillRect(xp - 40, cy + hh, xn - xp + 80, 10); g.fillRect(xp - 40, cy - hh - 10, 80, 10); g.fillRect(xn - 40, cy - hh - 10, 80, 10);
+    txt(g, `冷端 T_c = ${Tc} K(吸热 Q_c)`, W / 2, cy + hh + 28, '#2F6FB3', 12.5, 'center', 'top', 700); txt(g, `热端 T_h = ${Th} K`, W / 2, cy - hh - 22, '#C0392B', 12.5, 'center', 'bottom', 700);
+    const L = v => 12 + 70 * v / mx; arrow(g, W / 2, cy + hh + 70, W / 2, cy + hh + 70 - L(Math.max(0, Pe)), C.pos || '#2B8A3E', 3); txt(g, `珀耳帖 ${(Pe * 1e3).toFixed(0)} mW`, W / 2 + 16, cy + hh + 56, C.pos || '#2B8A3E', 12, 'left', 'middle', 700); arrow(g, W * 0.12, cy, W * 0.12 + L(Jl), cy, C.gap, 3); txt(g, `焦耳 ${(Jl * 1e3).toFixed(0)}`, W * 0.12, cy - 14, C.gap, 12, 'left', 'bottom', 700); arrow(g, W * 0.88, cy - L(Kl) / 2, W * 0.88, cy + L(Kl) / 2, C.accent, 3); txt(g, `κΔT ${(Kl * 1e3).toFixed(0)}`, W * 0.88, cy + L(Kl) / 2 + 14, C.accent, 12, 'center', 'top', 700); txt(g, `净吸热 Q_c = ${(Qc * 1e3).toFixed(0)} mW`, W / 2, 26, Qc > 0 ? C.ink : C.gap, 15, 'center', 'middle', 700); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, S = P.S7 * 1e-6, r = P.r7 * 1e-3, kp = P.k7 * 1e-3, Th = 300, Tc = Th - P.dT7, Q = i => S * Tc * i - 0.5 * r * i * i - kp * P.dT7, Im = S * Tc / r, Qm = Q(Im), ax = axes(g, W, H, { x0: 0, x1: 10, y0: Math.min(-0.2, Q(10) * 1e3 * 1.05) , y1: Math.max(0.3, Qm * 1e3 * 1.3), xl: '电流 I / A', yl: 'Q_c / mW' }); const sc = Math.max(1, 1); curve(g, i => Q(i) * 1e3, 0, 10, ax.X, ax.Y, C.accent, 3, [], 100); ln(g, ax.X(0), ax.Y(0), ax.X(10), ax.Y(0), C.line, 1); dot(g, ax.X(clamp(P.I7, 0, 10)), ax.Y(Q(P.I7) * 1e3), 7, C.gap); dot(g, ax.X(Math.min(10, Im)), ax.Y(Qm * 1e3), 7, C.ink); txt(g, `Q_c,max = ${(Qm * 1e3).toFixed(0)} mW @ I_max = ${Im.toFixed(1)} A`, ax.X(Math.min(10, Im)) + 8, ax.Y(Qm * 1e3) - 12, C.ink, 12.5, 'left', 'bottom', 700); }
+});
+
+/* ===================== ⑧ 优值 Z 与载流子浓度 ===================== */
+function te(nlog, kph, mu, Tk) { const n = Math.pow(10, nlog), Nc = 2.5e25 * Math.pow(Tk / 300, 1.5), eta = Math.max(-2, Math.log(Nc / n)), S = KE * 1e-6 * (eta + 2), sig = n * qe * mu, ke = 2.44e-8 * Tk * sig, kap = ke + kph; return { S, sig, ke, kap, Z: S * S * sig / kap, PF: S * S * sig }; }
+STEPS.push({ tab: ['⑧ 优值 Z 与载流子浓度', 'S ↓ σ ↑ κ_e ↑ → 最优在中间'], aT: 'S、σ、κ 随载流子浓度 n(对数坐标)', aS: 'n 增大:电导率 σ 迅速上升,绝对塞贝克系数 S 下降(趋于 0),热导率 κ = κ_e + κ_ph 随 κ_e = LTσ 上升;Z = S²σ/κ 在 n ≈ 10²⁵ m⁻³ 附近出现极大', bT: '热电优值 ZT 及功率因子 S²σ', bS: 'Z 的最大值在电子浓度较低处(约金属的千分之一);功率因子 S²σ 的极大对应更高的 n',
+  enter() { P.n8 = 25; P.kp8 = 1.3; P.mu8 = 0.12; P.T8 = 300; syncCtl(); },
+  ctl: [['n8', '载流子浓度 lg(n / m⁻³)', 23, 27, 0.05, f2], ['kp8', '晶格热导率 κ_ph / (W/(m·K))', 0.3, 6, 0.1, f1], ['mu8', '迁移率 μ / (m²/(V·s))', 0.02, 0.3, 0.01, f2], ['T8', '温度 T / K', 200, 800, 10, v => v]],
+  lesson() { const d = te(P.n8, P.kp8, P.mu8, P.T8); return `<h3>⑧ 热电优值 Z 与载流子浓度(5.4.3.2 之 2)</h3>
+<p>${T('热电优值')}(灵敏值)的定义:</p>
+<div class="eq">Z_p = S_p²/(ρ_pκ_p)  (5.113),Z_n = S_n²/(ρ_nκ_n)  (5.114)
+Z_pn = (S_p + |S_n|)² / (√(ρ_pκ_p) + √(ρ_nκ_n))²  (5.115,Π 型元件形状最合适时)</div>
+<p>Z 只与材料固有性质有关,与形状无关;而元件的 Z_e 与形状有关。要得到最佳 Z_pn,必须选 Z_p、Z_n 大的半导体。不同类别半导体的 Z 差异很大,且随温度变化;ZT 接近 1(最近研究 Na(Co₁₋ₓM ₓ)₂O₄ 等氧化物多层膜 Z 有可能突破 2)。</p>
+<p>S、ρ、κ 三个物理量并不独立,都是载流子密度的函数。设晶格热导率为 1.3 W/(m·K),电子主要受晶格振动散射且服从费密–狄拉克分布,计算得 Z 与电子浓度的关系(图 5.82,n 型 Bi₂Te₃ 室温条件相近):电导率随 n 增加急剧增长;绝对塞贝克系数随 n 增加而减小、几乎到零;热导率由两部分构成:</p>
+<div class="eq">κ = κ_e + κ_ph = L T σ + κ_ph  (5.116)   L = 2.44 × 10⁻⁸ WΩ/K²(${T('洛伦兹常数')})</div>
+<p>κ_e 与 n 成比例,而 κ_ph 在一级近似下与 n 无关。<b>Z 的最大值大约在 n ≈ 10²⁵ m⁻³ 的区域</b>(金属电子浓度的千分之一左右);在这一区域,单质半导体 C、Si、Ge 的电子导热不足晶格导热的 1%,而化合物半导体为 10%。因此在电子浓度低的区域显示出 Z 的最大值,而优化因子 S²σ(功率因子)的极大对应的电子浓度没有多大变化。对半导体适当<b>掺杂</b>、控制载流子浓度就可以得到灵敏值高的热电材料(定量计算书中从略)。</p>
+<div class="eq">当前 n = 10^${f2(P.n8)} m⁻³,T = ${P.T8} K:S = ${(d.S * 1e6).toFixed(0)} μV/K,σ = ${(d.sig / 1e3).toFixed(1)} × 10³ S/m,κ_e = ${d.ke.toFixed(2)},κ = ${d.kap.toFixed(2)} W/(m·K) → Z = ${(d.Z * 1e3).toFixed(2)} × 10⁻³ /K,<b>ZT = ${(d.Z * P.T8).toFixed(2)}</b></div>
+<p>这里用的是非简并半导体的 S ≈ (k/e)(ln(N_c/n) + 2) 简化式(本页补充的模型,只用来再现图 5.82 的趋势;N_c = 2.5 × 10²⁵ m⁻³,不是 Bi₂Te₃ 的实际拟合)。</p>`; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, ax = axes(g, W, H, { x0: 23, x1: 27, y0: -3, y1: 4, xl: 'lg n / m⁻³', yl: 'lg(相对量)' }); const f = (fn) => x => Math.log10(Math.max(1e-9, fn(te(x, P.kp8, P.mu8, P.T8)))); curve(g, f(d => d.S * 1e6 / 100), 23, 27, ax.X, ax.Y, C.accent, 2.6, [], 80); curve(g, f(d => d.sig / 1e5), 23, 27, ax.X, ax.Y, C.c2, 2.6, [], 80); curve(g, f(d => d.kap), 23, 27, ax.X, ax.Y, C.gap, 2.6, [], 80); curve(g, f(d => d.ke), 23, 27, ax.X, ax.Y, alpha(C.gap, 0.5), 1.6, [4, 3], 80); txt(g, 'S(÷100 μV/K)', ax.X(23.05), ax.Y(f(d => d.S * 1e6 / 100)(23.05)) - 10, C.accent, 12, 'left'); txt(g, 'σ(÷10⁵ S/m)', ax.X(26.95), ax.Y(f(d => d.sig / 1e5)(26.95)) + 12, C.c2, 12, 'right'); txt(g, 'κ', ax.X(26.95), ax.Y(f(d => d.kap)(26.95)) - 10, C.gap, 12.5, 'right', 'bottom', 700); ln(g, ax.X(P.n8), ax.Y(-3), ax.X(P.n8), ax.Y(4), C.muted, 1.2, [4, 3]); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, mx = Math.max(...Array.from({ length: 81 }, (_, i) => te(23 + i * 0.05, P.kp8, P.mu8, P.T8).Z * P.T8), 0.1), ax = axes(g, W, H, { x0: 23, x1: 27, y0: 0, y1: mx * 1.15, xl: 'lg n / m⁻³', yl: 'ZT' }); curve(g, x => te(x, P.kp8, P.mu8, P.T8).Z * P.T8, 23, 27, ax.X, ax.Y, C.accent, 3, [], 100); const pfm = Math.max(...Array.from({ length: 81 }, (_, i) => te(23 + i * 0.05, P.kp8, P.mu8, P.T8).PF)); curve(g, x => te(x, P.kp8, P.mu8, P.T8).PF / pfm * mx, 23, 27, ax.X, ax.Y, C.c2, 2, [5, 3], 100); const d = te(P.n8, P.kp8, P.mu8, P.T8); dot(g, ax.X(P.n8), ax.Y(d.Z * P.T8), 7, C.gap); let bi = 0, bv = 0; for (let i = 0; i <= 80; i++) { const z = te(23 + i * 0.05, P.kp8, P.mu8, P.T8).Z * P.T8; if (z > bv) { bv = z; bi = 23 + i * 0.05; } } txt(g, `ZT_max = ${bv.toFixed(2)} @ lg n = ${bi.toFixed(2)}`, ax.X(23.05), ax.Y(mx * 1.08), C.accent, 12.5, 'left', 'middle', 700); txt(g, '虚线 = 功率因子 S²σ(归一)', ax.X(26.95), ax.Y(mx * 1.08), C.c2, 11.5, 'right'); }
+});
+
+/* ===================== ⑨ 降低晶格热导率与热电材料 ===================== */
+STEPS.push({ tab: ['⑨ 降低 κ_ph 与热电材料', '固溶体 · 细晶粒 · 温区'], aT: '固溶体对晶格热导率的影响(Si–Ge 型)', aS: '异种原子含量达约 15% 时 κ_ph 急剧下降(书中图 5.83),原因是点阵畸变和缺陷强烈散射高能声子;烧结细晶粒进一步降低 κ_ph', bT: '细晶粒(烧结体)带来的 Z 提高', bS: '书中:Si₀.₆₃₅Ge₀.₃₆₅ 烧结体,晶粒 L < 5 μm 时 Z 比单晶提高约 28%(曲线形状为示意)',
+  enter() { P.x9 = 0.15; P.L9 = 100; P.k09 = 100; syncCtl(); },
+  ctl: [['x9', '异种原子含量 x', 0, 0.5, 0.01, f2], ['L9', '晶粒尺寸 L / μm', 0.3, 200, 0.1, f1], ['k09', '纯元素 κ_ph / (W/(m·K))', 30, 150, 1, v => v]],
+  lesson() { const ka = x => 1 / (1 / P.k09 + 0.6 * x * (1 - x)), fL = L => 1 + 0.28 / (1 + Math.pow(L / 5, 3)); return `<h3>⑨ 降低晶格热导率提高 Z;热电材料(5.4.3.2 之 3)</h3>
+<p>为增大 Z 必须降低热导率。半导体热导率可写成晶格导热 κ_ph、电子导热 κ_e,再加上热激发产生的电子–空穴同时参与导热引起的${T('双极热导率')} κ_pol:κ = κ_e + κ_pol + κ_ph(5.117);只有一种载流子时回到 (5.116)。进一步分析:载流子迁移率与晶格热导率之比 μ/κ_ph 大是 Z 大的条件之一,所以要降低${T('晶格热导率')} κ_ph。</p>
+<div class="chain"><div><b>(1) 固溶体降低热导率</b>:晶体点阵畸变及其他缺陷使 κ_ph 降低,元素半导体固溶体和化合物半导体固溶体都是如此。Si–Ge 固溶体(图 5.83):异种元素含量达 15% 时 κ_ph 急剧下降,并伴随温度升高进一步下降;GaAs–InAs(图 5.84):含量 x 达 10% 时 κ_ph 急剧下降。许多这类半导体固溶体 κ_ph 可变化一个数量级:高能声子被晶格缺陷强烈散射;高温下热输运主要由低能声子进行,这些声子与载流子的相互作用、晶界散射及自身相互作用都使 κ_ph 减小。</div>
+<div><b>(2) 晶粒边界降低热导率</b>:大晶粒使单位体积晶界面积减小,晶界散射自由程增大;在德拜温度以上大部分热由低能声子输运、所受晶界散射减小,热导率下降得小。而烧结的多晶体细小晶粒晶界散射很强,热导率降低很多——这正是烧结法制作热电发电材料成为主要方法的原因。p 型 Si₀.₇Ge₀.₃ 烧结体(图 5.85):单晶(L = ∞)热导率高于多晶,且随晶粒减小而减小;Si₀.₆₃₅Ge₀.₃₆₅ 烧结体 L &lt; 5 μm 时 Z 比单晶增加约 28%(图 5.86 给出晶粒尺寸与转换效率、热端温度的关系)。</div></div>
+<p>迄今发现的热电材料,Z 大则高温化学稳定性较差,高温稳定则 Z 小;实用热电材料温差发电转换效率已达 12% 以上。按温度范围分三类:<b>低温区(300–400 ℃)</b>:Bi₂Te₃、Sb₂Te₃、HgTe、Bi₂Se₃、Sb₂Se₃、ZnSb 及其复合体;<b>中温区(~700 ℃)</b>:PbTe、SbTe、Bi(SiSb₂)、Bi₂(GeSe)₃;<b>高温区(≥ 700 ℃)</b>:CrSi₂、MnSi₁.₇₃、FeSi₂、CoSi、Ge₀.₃Si₀.₇、α-AlBi₂。(表 5.18 给出了各类热电材料的 S²σ、κ、Z_max、T_opt 与最大使用温度,例如 Bi₂Te₃ 系 Z_max 约 2–3 × 10⁻³ /K,T_opt 约 300 K 附近。)</p>
+<div class="eq">当前 x = ${f2(P.x9)}:κ_ph(固溶)= ${ka(P.x9).toFixed(1)} W/(m·K)(纯元素 ${P.k09},降到 ${(ka(P.x9) / P.k09 * 100).toFixed(0)}%);L = ${f1(P.L9)} μm → Z 相对单晶 ×${fL(P.L9).toFixed(2)}(示意);合计 Z 相对纯单晶 ≈ ×${(P.k09 / ka(P.x9) * fL(P.L9)).toFixed(1)}(假定 S²σ 不变,实际载流子也受散射)</div>
+<p>说明:κ_ph = 1/(1/κ₀ + A x(1−x)) 是 Nordheim 型示意式;细晶粒因子按书中“L < 5 μm,Z 提高约 28%”设定,不是拟合曲线。</p>`; },
+  drawA(o) { const g = o.g, W = o.w, H = o.h, ax = axes(g, W, H, { x0: 0, x1: 0.5, y0: 0, y1: P.k09 * 1.05, xl: '异种原子含量 x', yl: 'κ_ph / (W/(m·K))' }), ka = x => 1 / (1 / P.k09 + 0.6 * x * (1 - x)); curve(g, ka, 0, 0.5, ax.X, ax.Y, C.accent, 3, [], 100); dot(g, ax.X(P.x9), ax.Y(ka(P.x9)), 7, C.gap); ln(g, ax.X(0.15), ax.Y(0), ax.X(0.15), ax.Y(P.k09), C.muted, 1, [4, 3]); txt(g, '15%', ax.X(0.15), ax.Y(0) - 6, C.muted, 11.5, 'center', 'bottom'); txt(g, `κ_ph = ${ka(P.x9).toFixed(1)}`, ax.X(P.x9) + 10, ax.Y(ka(P.x9)) - 10, C.gap, 13, 'left', 'bottom', 700); },
+  drawB(o) { const g = o.g, W = o.w, H = o.h, ax = axes(g, W, H, { x0: -0.5, x1: 2.4, y0: 0.95, y1: 1.35, xl: 'lg L / μm', yl: 'Z / Z_单晶' }), fL = L => 1 + 0.28 / (1 + Math.pow(L / 5, 3)); curve(g, x => fL(Math.pow(10, x)), -0.5, 2.4, ax.X, ax.Y, C.accent, 3, [], 100); ln(g, ax.X(Math.log10(5)), ax.Y(0.95), ax.X(Math.log10(5)), ax.Y(1.35), C.muted, 1, [4, 3]); txt(g, 'L = 5 μm', ax.X(Math.log10(5)) + 6, ax.Y(1.33), C.muted, 12, 'left'); dot(g, ax.X(Math.log10(P.L9)), ax.Y(fL(P.L9)), 7, C.gap); txt(g, '+28%', ax.X(-0.45), ax.Y(1.29), C.c2, 13, 'left', 'middle', 700); }
+});
+
+/* ================= 框架 ================= */
+let cur = 0;
+$('tabs').innerHTML = STEPS.map((s, i) => `<button class="tab" data-s="${i}" aria-pressed="${i === 0}">${s.tab[0]}<small>${s.tab[1]}</small></button>`).join('');
+$('tabs').addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) setStep(+b.dataset.s); });
+function setStep(i) {
+  cur = i; const s = STEPS[i];
+  document.querySelectorAll('.tab').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.s === i)));
+  $('aTitle').textContent = s.aT; $('aSub').textContent = s.aS; $('bTitle').textContent = s.bT; $('bSub').textContent = s.bS;
+  if (typeof refreshLesson === 'function') refreshLesson(); else $('lesson').innerHTML = s.lesson(); if (typeof buildOps === 'function') buildOps(); if (s.enter) s.enter.call(s);
+  $('ctl').innerHTML = (s.ctl || []).map(([k, l, mn, mx, st]) => `<div class="field"><label for="c_${k}">${l}</label><output id="o_${k}"></output><input id="c_${k}" data-k="${k}" type="range" min="${mn}" max="${mx}" step="${st}"></div>`).join('');
+  $('btns').innerHTML = (s.btn || []).map(([l], j) => `<button class="btn" data-b="${j}">${l}</button>`).join('');
+  $('read').hidden = true;
+  syncCtl();
+}
+$('ctl').addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; P[k] = +e.target.value; if (k === 'a' || k === 'xi') getJ(); P.wanAuto = false; P.siAuto = false; if (k === 'pathS') P.playing = false; syncCtl(); });
+$('btns').addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (!b) return; STEPS[cur].btn[+b.dataset.b][1](); });
+function syncCtl(quiet) { (STEPS[cur].ctl || []).forEach(([k, , , , , f]) => { const el = $('c_' + k); if (!el) return; if (!quiet || document.activeElement !== el) el.value = P[k]; $('o_' + k).textContent = f(P[k]); }); }
+$('cvA').addEventListener('click', e => { const s = STEPS[cur]; if (!s.click) return; const r = e.currentTarget.getBoundingClientRect(); s.click.call(s, e.clientX - r.left, e.clientY - r.top); });
+
+{ const c = $('cvA'); let dn = false;
+  const at = e => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  c.addEventListener('pointerdown', e => { const s = STEPS[cur]; if (!s.drag) return; dn = true; c.setPointerCapture(e.pointerId); s.drag.call(s, ...at(e)); });
+  c.addEventListener('pointermove', e => { const s = STEPS[cur]; c.style.cursor = s.drag ? 'crosshair' : 'default'; if (dn && s.drag) s.drag.call(s, ...at(e)); });
+  c.addEventListener('pointerup', () => dn = false); c.addEventListener('pointercancel', () => dn = false); }
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(0.1, Math.max(0, (now - last) / 1000)); last = now; P.t += dt;
+  const s = STEPS[cur]; if (s.tick) s.tick.call(s, dt);
+  if (cvs.cvA.w) s.drawA.call(s, begin('cvA')); if (cvs.cvB.w) s.drawB.call(s, begin('cvB'));
+  requestAnimationFrame(frame);
+}
+const themeRefresh = () => readColors();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', themeRefresh);
+new MutationObserver(themeRefresh).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+readColors(); setStep(0); requestAnimationFrame(frame);
+
+var refreshLesson = function () { $('lesson').innerHTML = STEPS[cur].lesson(); };
+$('ctl').addEventListener('input', e => { if (e.target.dataset.k) refreshLesson(); });
+window.sim = { P, STEPS, setStep, thermo2, etaEq, te };
+})();
+</script>
+
+</body>
+</html>
